@@ -1,0 +1,44 @@
+# {{ config.title }} — {{ date_human }}
+
+> **{{ d.headline }}**
+>
+> {{ d.intro }}
+
+`{{ stats.count }} sujets` · `{{ stats.critical }} critiques` · `{{ stats.stack }} touchent ta stack` · `{{ scanned }} articles scannés, {{ stats.sources }} sources citées`
+
+{% for s in d.sections %}
+{% set icon, label = SECTION_META[s.id] %}
+## {{ icon }} {{ label }}
+
+{% for it in s["items"] %}
+{% set sev_icon, sev_label = SEVERITY_META[it.severity] %}
+### {{ sev_icon }} {{ it.title }}{% if it.stack_match %} · 🎯 ta stack{% endif %}
+
+
+{{ it.summary }}
+{% if it.why_it_matters %}
+
+**Pourquoi c'est important :** {{ it.why_it_matters }}
+{% endif %}
+{% if it.action %}
+
+**➜ Action :** {{ it.action }}
+{% endif %}
+{% if it.kev %}
+
+{% for k in it.kev %}- `{{ k.cve }}` — KEV{% if k.epss is not none %} · EPSS {{ k.epss | pct }} (percentile {{ k.percentile | pct }}){% endif %}{% if k.due_date %} · échéance CISA {{ k.due_date }}{% endif %}
+
+{% endfor %}
+{% elif it.cves %}
+
+{% for c in it.cves %}`{{ c }}` {% endfor %}
+
+{% endif %}
+
+{% if it.tags %}{% for t in it.tags %}`#{{ t }}` {% endfor %}· {% endif %}Sources : {% for l in it.links %}[{{ l.source }}]({{ l.url }}){% if not loop.last %} · {% endif %}{% endfor %}
+
+
+{% endfor %}
+{% endfor %}
+---
+<sub>Généré le {{ generated }}{% if d.mode == "heuristic" %} · mode heuristique (sans LLM){% endif %}. Liens = sources originales, aucun lien n'est généré par l'IA.</sub>

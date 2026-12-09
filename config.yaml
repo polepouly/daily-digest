@@ -1,0 +1,100 @@
+# ─────────────────────────────────────────────────────────────
+#  Daily Digest — Infra & Sécurité
+#  Tout est configurable ici : sources, ta stack, langue, modèle.
+# ─────────────────────────────────────────────────────────────
+
+title: "Infra & Sec Daily"
+language: fr                # langue de rédaction du digest
+timezone: Europe/Paris
+lookback_hours: 30          # fenêtre de collecte (un peu > 24h pour ne rien rater)
+max_candidates: 160         # nb max d'articles envoyés au LLM après pré-tri
+site_url: ""                # ex: https://<user>.github.io/daily-digest (pour les liens de notif)
+
+llm:
+  model: claude-opus-5-5
+  effort: medium            # low | medium | high
+  max_tokens: 32000
+
+# Ta stack : les items qui la concernent sont signalés « 🎯 ta stack »
+# et remontent dans le classement.
+stack:
+  - kubernetes
+  - aws
+  - terraform
+  - linux
+  - nginx
+  - postgresql
+  - github actions
+  - docker
+  - cloudflare
+
+# Mots-clés qui boostent le score d'un article (insensible à la casse).
+boost_keywords:
+  security: [cve-, zero-day, 0-day, actively exploited, exploited in the wild, rce,
+             remote code execution, ransomware, supply chain, supply-chain, backdoor,
+             privilege escalation, authentication bypass, data breach, apt, botnet,
+             patch, vulnerability, malware, phishing, credential, kev]
+  infra:    [kubernetes, k8s, terraform, opentofu, ansible, docker, container, linux kernel,
+             outage, postmortem, post-mortem, incident, aws, azure, gcp, google cloud,
+             cloudflare, cdn, dns, bgp, observability, opentelemetry, ebpf, cilium,
+             istio, service mesh, sre, platform engineering, ci/cd, gitops, argo,
+             postgres, database, s3, iam, zero trust, sbom, slsa]
+
+# Mots-clés qui pénalisent (bruit marketing / hors sujet)
+penalty_keywords: [webinar, sponsored, deal, discount, giveaway, "% off", black friday,
+                   podcast episode, crypto price, iphone, smartphone review]
+
+# ─── Sources ────────────────────────────────────────────────
+# weight : importance relative (1 = normal). filter: true => l'article doit
+# matcher au moins un boost_keyword pour être retenu (utile pour les flux généralistes).
+feeds:
+  # Sécurité — actu & menaces
+  - {name: BleepingComputer,  url: "https://www.bleepingcomputer.com/feed/",                 category: security, weight: 1.2}
+  - {name: The Hacker News,   url: "https://feeds.feedburner.com/TheHackersNews",             category: security, weight: 1.0}
+  - {name: The Record,        url: "https://therecord.media/feed",                            category: security, weight: 1.1}
+  - {name: SecurityWeek,      url: "https://www.securityweek.com/feed/",                      category: security, weight: 1.0}
+  - {name: Krebs on Security, url: "https://krebsonsecurity.com/feed/",                       category: security, weight: 1.3}
+  - {name: Schneier,          url: "https://www.schneier.com/feed/atom/",                     category: security, weight: 0.8}
+  - {name: Dark Reading,      url: "https://www.darkreading.com/rss.xml",                     category: security, weight: 0.9}
+  # Sécurité — autorités & avis
+  - {name: CISA Advisories,   url: "https://www.cisa.gov/cybersecurity-advisories/all.xml",   category: advisory, weight: 1.4}
+  - {name: CERT-FR Alertes,   url: "https://www.cert.ssi.gouv.fr/alerte/feed/",               category: advisory, weight: 1.6}
+  - {name: CERT-FR Avis,      url: "https://www.cert.ssi.gouv.fr/avis/feed/",                 category: advisory, weight: 0.9}
+  - {name: AWS Security Bulletins, url: "https://aws.amazon.com/security/security-bulletins/rss/feed/", category: advisory, weight: 1.4}
+  - {name: MSRC Blog,         url: "https://msrc.microsoft.com/blog/feed",                    category: advisory, weight: 1.1}
+  # Sécurité — recherche (deep dives)
+  - {name: Project Zero,      url: "https://googleprojectzero.blogspot.com/feeds/posts/default", category: research, weight: 1.4}
+  - {name: watchTowr Labs,    url: "https://labs.watchtowr.com/rss/",                         category: research, weight: 1.3}
+  - {name: Trail of Bits,     url: "https://blog.trailofbits.com/feed/",                      category: research, weight: 1.1}
+  - {name: Unit 42,           url: "https://unit42.paloaltonetworks.com/feed/",               category: research, weight: 1.0}
+  - {name: GitHub Security,   url: "https://github.blog/security/feed/",                      category: research, weight: 1.0}
+  # Infra / Cloud / Platform
+  - {name: Kubernetes Blog,   url: "https://kubernetes.io/feed.xml",                          category: infra, weight: 1.3}
+  - {name: CNCF,              url: "https://www.cncf.io/feed/",                               category: infra, weight: 0.8}
+  - {name: Cloudflare Blog,   url: "https://blog.cloudflare.com/rss/",                        category: infra, weight: 1.2}
+  - {name: Google Cloud Blog, url: "https://cloudblog.withgoogle.com/rss/",                   category: infra, weight: 0.8, filter: true}
+  - {name: AWS What's New,    url: "https://aws.amazon.com/about-aws/whats-new/recent/feed/", category: infra, weight: 0.6, filter: true}
+  - {name: HashiCorp,         url: "https://www.hashicorp.com/blog/feed.xml",                 category: infra, weight: 0.9}
+  - {name: Docker Blog,       url: "https://www.docker.com/blog/feed/",                       category: infra, weight: 0.8}
+  - {name: GitHub Changelog,  url: "https://github.blog/changelog/feed/",                     category: infra, weight: 0.7, filter: true}
+  - {name: LWN,               url: "https://lwn.net/headlines/rss",                           category: infra, weight: 1.0}
+  - {name: The New Stack,     url: "https://thenewstack.io/feed/",                            category: infra, weight: 0.7, filter: true}
+  # Communautés (filtrées par mots-clés)
+  - {name: Hacker News,       url: "https://hnrss.org/frontpage?points=100",                  category: community, weight: 1.0, filter: true}
+  - {name: Lobsters,          url: "https://lobste.rs/t/security,devops,networking,linux.rss", category: community, weight: 0.9}
+  # Releases des projets clés (GitHub releases.atom)
+  - {name: Kubernetes releases, url: "https://github.com/kubernetes/kubernetes/releases.atom", category: release, weight: 1.0}
+  - {name: OpenTofu releases,   url: "https://github.com/opentofu/opentofu/releases.atom",     category: release, weight: 0.8}
+  - {name: Terraform releases,  url: "https://github.com/hashicorp/terraform/releases.atom",   category: release, weight: 0.8}
+  - {name: Cilium releases,     url: "https://github.com/cilium/cilium/releases.atom",         category: release, weight: 0.7}
+  - {name: Argo CD releases,    url: "https://github.com/argoproj/argo-cd/releases.atom",      category: release, weight: 0.7}
+
+# CISA Known Exploited Vulnerabilities + scores EPSS (FIRST.org)
+kev:
+  enabled: true
+  url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+  epss_url: "https://api.first.org/data/v1/epss"
+
+# Notifications (activées si le secret correspondant est présent dans l'env)
+#   SLACK_WEBHOOK_URL, DISCORD_WEBHOOK_URL, TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID,
+#   SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASSWORD/MAIL_FROM/MAIL_TO
