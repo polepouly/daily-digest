@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="{{ config.language | default('fr') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ config.title }} — {{ slug }}</title>
+<link rel="alternate" type="application/rss+xml" title="{{ config.title }}" href="../feed.xml">
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --ink: #1b1d21; --muted: #5d6470; --line: #e4e4e0;
+    --accent: #2f5bd3; --crit: #c62828; --high: #d9730d; --med: #b08900; --info: #3a6ea5;
+    --stack: #0f7b5f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111317; --card: #1a1d23; --ink: #e8e9ec; --muted: #9aa1ad; --line: #2a2e36;
+            --accent: #7ea2ff; --crit: #ff6b6b; --high: #ffa14a; --med: #e6c34a; --info: #7fb0e8;
+            --stack: #3fd1a5; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 20px 80px; }
+  header .date { color: var(--muted); font-size: 14px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 12px; letter-spacing: -0.01em; }
+  .intro { font-size: 17px; color: var(--ink); margin: 0 0 18px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .stat { border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+          padding: 3px 12px; font-size: 13px; color: var(--muted); }
+  .stat b { color: var(--ink); }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; padding: 10px 0;
+             background: var(--bg); z-index: 2; border-bottom: 1px solid var(--line); }
+  .filters button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--card);
+                    color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  .filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  h2 { font-size: 20px; margin: 34px 0 12px; }
+  article { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--info);
+            border-radius: 8px; padding: 14px 16px; margin: 0 0 12px; }
+  article.critical { border-left-color: var(--crit); }
+  article.high { border-left-color: var(--high); }
+  article.medium { border-left-color: var(--med); }
+  article h3 { font-size: 17px; margin: 0 0 6px; line-height: 1.35; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; font-size: 12px; }
+  .badge { border-radius: 4px; padding: 1px 7px; font-weight: 600; text-transform: uppercase;
+           letter-spacing: 0.03em; border: 1px solid currentColor; }
+  .sev-critical { color: var(--crit); } .sev-high { color: var(--high); }
+  .sev-medium { color: var(--med); } .sev-info { color: var(--info); }
+  .badge.stack { color: var(--stack); }
+  article p { margin: 6px 0; }
+  .why { color: var(--muted); }
+  .action { font-weight: 600; }
+  .action::before { content: "➜ "; color: var(--accent); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .meta a { color: var(--accent); text-decoration: none; }
+  .meta a:hover { text-decoration: underline; }
+  code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg);
+         border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+  .tag { color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+  footer a { color: var(--accent); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="date">{{ config.title }} · {{ date_human }}</div>
+  <h1>{{ d.headline }}</h1>
+  <p class="intro">{{ d.intro }}</p>
+  <div class="stats">
+    <span class="stat"><b>{{ stats.count }}</b> sujets</span>
+    <span class="stat"><b>{{ stats.critical }}</b> critiques</span>
+    <span class="stat"><b>{{ stats.stack }}</b> touchent ta stack</span>
+    <span class="stat"><b>{{ scanned }}</b> articles scannés · <b>{{ stats.sources }}</b> sources citées</span>
+  </div>
+</header>
+
+<nav class="filters" aria-label="Filtres">
+  <button data-filter="all" aria-pressed="true">Tout</button>
+  <button data-filter="urgent" aria-pressed="false">🔴🟠 Urgent seulement</button>
+  <button data-filter="stack" aria-pressed="false">🎯 Ma stack</button>
+</nav>
+
+{% for s in d.sections %}
+{% set icon, label = SECTION_META[s.id] %}
+<section id="{{ s.id }}">
+  <h2>{{ icon }} {{ label }}</h2>
+  {% for it in s["items"] %}
+  {% set sev_icon, sev_label = SEVERITY_META[it.severity] %}
+  <article class="{{ it.severity }}" data-severity="{{ it.severity }}" data-stack="{{ 'yes' if it.stack_match else 'no' }}">
+    <div class="badges">
+      <span class="badge sev-{{ it.severity }}">{{ sev_label }}</span>
+      {% if it.stack_match %}<span class="badge stack">🎯 ta stack</span>{% endif %}
+      {% if it.kev %}<span class="badge sev-critical">exploité (KEV)</span>{% endif %}
+    </div>
+    <h3>{{ it.title }}</h3>
+    <p>{{ it.summary }}</p>
+    {% if it.why_it_matters %}<p class="why">{{ it.why_it_matters }}</p>{% endif %}
+    {% if it.action %}<p class="action">{{ it.action }}</p>{% endif %}
+    <div class="meta">
+      {% if it.kev %}
+        {% for k in it.kev %}<span><code>{{ k.cve }}</code>{% if k.epss is not none %} EPSS {{ k.epss | pct }}{% endif %}{% if k.due_date %} · échéance {{ k.due_date }}{% endif %}</span>{% endfor %}
+      {% else %}
+        {% for c in it.cves[:6] %}<code>{{ c }}</code>{% endfor %}
+      {% endif %}
+      {% for t in it.tags %}<span class="tag">#{{ t }}</span>{% endfor %}
+    </div>
+    <div class="meta">
+      {% for l in it.links %}<a href="{{ l.url }}" rel="noopener" target="_blank">{{ l.source }} ↗</a>{% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+
+<footer>
+  Généré le {{ generated }}{% if d.mode == "heuristic" %} · mode heuristique (sans LLM){% endif %}.
+  Tous les liens pointent vers les sources originales — aucun n'est généré par l'IA.
+  <a href="../index.html">Archives</a> · <a href="../feed.xml">RSS</a>
+</footer>
+</main>
+<script>
+  const buttons = document.querySelectorAll('.filters button');
+  buttons.forEach(b => b.addEventListener('click', () => {
+    buttons.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    const f = b.dataset.filter;
+    document.querySelectorAll('article').forEach(a => {
+      const show = f === 'all'
+        || (f === 'urgent' && ['critical', 'high'].includes(a.dataset.severity))
+        || (f === 'stack' && a.dataset.stack === 'yes');
+      a.classList.toggle('hidden', !show);
+    });
+    document.querySelectorAll('section').forEach(s =>
+      s.classList.toggle('hidden', !s.querySelector('article:not(.hidden)')));
+  }));
+</script>
+</body>
+</html>
