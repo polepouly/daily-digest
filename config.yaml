@@ -8,7 +8,7 @@ language: fr                # langue de rédaction du digest
 timezone: Europe/Paris
 lookback_hours: 30          # fenêtre de collecte (un peu > 24h pour ne rien rater)
 max_candidates: 160         # nb max d'articles envoyés au LLM après pré-tri
-site_url: ""                # ex: https://<user>.github.io/daily-digest (pour les liens de notif)
+site_url: "https://polepouly.github.io/daily-digest"
 
 llm:
   model: claude-opus-5-5
